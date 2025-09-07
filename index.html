@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <link rel="icon" type="image/png" sizes="32x32" href="Icons/favicon-32.png">
+   <link rel="icon" type="image/png" sizes="16x16" href="Icons/favicon-16.png">
+   <link rel="apple-touch-icon" href="Icons/apple-touch-icon.png">
+   <link rel="shortcut icon" href="Icons/favicon.ico">
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>PathSmith</title>
+
+   <!-- ===== SEO / Social ===== -->
+   <meta name="description"
+      content="PathSmith is a professional XML analyzer and XPath extractor. Upload XML files, auto-generate namespaced XPaths, analyze structure, and export a styled Excel report." />
+   <meta name="keywords"
+      content="XML, XPath, XML analyzer, XPath generator, XML to Excel, SheetJS, xlsx, XML namespaces, XML audit, data engineering" />
+   <link rel="canonical" href="https://pathsmith.example.com" />
+   <meta property="og:type" content="website" />
+   <meta property="og:title" content="PathSmith — XML Analyzer & XPath Extractor" />
+   <meta property="og:description"
+      content="Upload XML files, auto-generate namespaced XPaths, analyze structure, and export a styled Excel report." />
+   <meta property="og:site_name" content="PathSmith" />
+   <meta name="twitter:card" content="summary_large_image" />
+   <meta name="twitter:title" content="PathSmith — XML Analyzer & XPath Extractor" />
+   <meta name="twitter:description"
+      content="Upload XML files and export a styled Excel report with XPaths, summary, and stats." />
+   <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"WebApplication",
+    "name":"PathSmith",
+    "applicationCategory":"DeveloperApplication",
+    "description":"Professional XML analysis and XPath extraction with styled Excel export.",
+    "operatingSystem":"Web",
+    "url":"https://pathsmith.example.com"
+  }
+  </script>
+
+   <style>
+      * {
+         margin: 0;
+         padding: 0;
+         box-sizing: border-box
+      }
+
+      :root {
+         --primary-color: #dc2626;
+         --primary-dark: #b91c1c;
+         --text-primary: #111827;
+         --text-secondary: #6b7280;
+         --text-tertiary: #9ca3af;
+         --bg-primary: #fff;
+         --bg-secondary: #fafafa;
+         --bg-tertiary: #f5f5f5;
+         --border-color: #e5e5e5;
+         --border-light: #f0f0f0;
+         --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+         --radius: 4px;
+         --radius-lg: 6px;
+         --font-size-base: .9rem;
+         --font-size-heading: 1.6rem;
+         --padding-base: 1rem;
+         --success: #16a34a;
+      }
+
+      body {
+         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+         line-height: 1.5;
+         color: var(--text-primary);
+         background: var(--bg-primary)
+      }
+
+      .container {
+         max-width: 1100px;
+         margin: 0 auto;
+         padding: var(--padding-base);
+         width: 100%
+      }
+
+      .header {
+         text-align: center;
+         margin-bottom: 1.5rem;
+         background: var(--bg-primary);
+         padding: 1.25rem;
+         border-radius: var(--radius-lg);
+         box-shadow: var(--shadow-sm);
+         border: 1px solid var(--border-color)
+      }
+
+      .header h1 {
+         font-size: var(--font-size-heading);
+         font-weight: 700;
+         margin-bottom: .25rem;
+         color: var(--primary-color);
+         letter-spacing: -.02em
+      }
+
+      .header p {
+         font-size: .95rem;
+         color: var(--text-secondary);
+         max-width: 90%;
+         margin: 0 auto
+      }
+
+      .main-card {
+         background: var(--bg-primary);
+         border-radius: var(--radius-lg);
+         box-shadow: var(--shadow-sm);
+         border: 1px solid var(--border-color);
+         overflow: hidden;
+         margin-bottom: 1.5rem
+      }
+
+      .card-header {
+         background: var(--primary-color);
+         color: #fff;
+         padding: 1rem
+      }
+
+      .card-header h2 {
+         font-size: 1rem;
+         font-weight: 600;
+         margin-bottom: .25rem
+      }
+
+      .card-header p {
+         opacity: .9;
+         font-size: .85rem
+      }
+
+      .card-body {
+         padding: var(--padding-base)
+      }
+
+      .upload-section {
+         border: 2px dashed var(--border-color);
+         border-radius: var(--radius);
+         padding: 1.5rem 1rem;
+         text-align: center;
+         transition: .2s;
+         background: var(--bg-secondary);
+         margin-bottom: 1rem
+      }
+
+      .upload-section.dragover {
+         border-color: var(--primary-color);
+         background: var(--bg-tertiary)
+      }
+
+      .upload-icon {
+         width: 32px;
+         height: 32px;
+         margin: 0 auto .75rem;
+         color: var(--text-tertiary)
+      }
+
+      .file-input {
+         display: none
+      }
+
+      .upload-btn {
+         background: var(--primary-color);
+         color: #fff;
+         border: none;
+         padding: .75rem 1.25rem;
+         border-radius: var(--radius);
+         font-size: .9rem;
+         font-weight: 700;
+         cursor: pointer;
+         transition: .2s;
+         margin: .5rem;
+         min-height: 44px
+      }
+
+      .upload-btn:hover {
+         background: var(--primary-dark)
+      }
+
+      .process-btn {
+         background: var(--success);
+         color: #fff;
+         border: none;
+         padding: .75rem 1.25rem;
+         border-radius: var(--radius);
+         font-size: .9rem;
+         font-weight: 700;
+         cursor: pointer;
+         transition: .2s;
+         width: 100%;
+         margin-top: 1rem;
+         min-height: 44px
+      }
+
+      .process-btn:disabled {
+         opacity: .5;
+         cursor: not-allowed;
+         background: #9ca3af
+      }
+
+      .file-info {
+         background: var(--bg-secondary);
+         border-radius: var(--radius);
+         padding: .75rem;
+         margin: .5rem 0;
+         border-left: 3px solid var(--primary-color)
+      }
+
+      .file-name {
+         font-weight: 700;
+         margin-bottom: .25rem;
+         font-size: .95rem
+      }
+
+      .file-size {
+         font-size: .8rem;
+         color: var(--text-secondary)
+      }
+
+      .progress-section {
+         display: none;
+         margin: 1rem 0
+      }
+
+      .progress-bar {
+         width: 100%;
+         height: 6px;
+         background: var(--bg-secondary);
+         border-radius: 3px;
+         overflow: hidden;
+         margin: .75rem 0
+      }
+
+      .progress-fill {
+         height: 100%;
+         background: var(--primary-color);
+         border-radius: 3px;
+         transition: width .3s;
+         width: 0%
+      }
+
+      .status-message {
+         padding: .75rem;
+         border-radius: var(--radius);
+         margin: .75rem 0;
+         font-weight: 600;
+         font-size: .9rem
+      }
+
+      .status-success {
+         background: #f0fdf4;
+         color: #15803d;
+         border: 1px solid #bbf7d0
+      }
+
+      .status-error {
+         background: #fef2f2;
+         color: #dc2626;
+         border: 1px solid #fecaca
+      }
+
+      .output-section {
+         display: none
+      }
+
+      .download-btn {
+         background: var(--primary-color);
+         color: #fff;
+         border: none;
+         padding: .75rem 1.25rem;
+         border-radius: var(--radius);
+         font-size: .9rem;
+         font-weight: 700;
+         cursor: pointer;
+         transition: .2s;
+         text-decoration: none;
+         display: inline-block;
+         min-height: 44px
+      }
+
+      .download-btn:hover {
+         background: var(--primary-dark)
+      }
+
+      .loading {
+         display: inline-block;
+         width: 16px;
+         height: 16px;
+         border: 2px solid rgba(255, 255, 255, .3);
+         border-radius: 50%;
+         border-top-color: #fff;
+         animation: spin 1s linear infinite
+      }
+
+      @keyframes spin {
+         to {
+            transform: rotate(360deg)
+         }
+      }
+
+      .stats-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+         gap: .75rem;
+         margin: 1rem 0
+      }
+
+      .stat-card {
+         background: var(--bg-secondary);
+         padding: .75rem;
+         border-radius: var(--radius);
+         text-align: center;
+         border: 1px solid var(--border-light)
+      }
+
+      .stat-value {
+         font-size: 1.25rem;
+         font-weight: 800;
+         color: var(--primary-color)
+      }
+
+      .stat-label {
+         font-size: .7rem;
+         color: var(--text-secondary);
+         margin-top: .25rem;
+         text-transform: uppercase;
+         letter-spacing: .025em
+      }
+   </style>
+
+   <!-- ===== SheetJS loader (styled build + multi-CDN + local fallback) ===== -->
+   <script>
+      const XLSX_SOURCES = [
+         "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.full.min.js", // styled
+         "https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.full.min.js",           // styled mirror
+         "./xlsx.full.min.js",                                                    // local styled copy (optional)
+         "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"    // basic (no styles)
+      ];
+      function loadScript(src) {
+         return new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = src; s.async = true;
+            s.onload = () => resolve({ url: src, styled: /xlsx-js-style/i.test(src) });
+            s.onerror = () => reject(new Error(`Failed to load: ${src}`));
+            document.head.appendChild(s);
+         });
+      }
+      async function ensureXLSX() {
+         const errors = [];
+         if (location.protocol === "file:") {
+            const box = document.querySelector("#statusMessage");
+            box && box.insertAdjacentHTML("beforeend",
+               `<div class="status-message status-error">You're running via <code>file://</code>. Start a local server (e.g., <code>python -m http.server 8000</code>) for reliable script loading.</div>`);
+         }
+         if (window.XLSX && typeof XLSX.utils?.book_new === "function") {
+            return { url: "preloaded", styled: !!(XLSX?.version && /style/i.test(XLSX.version)) };
+         }
+         for (const src of XLSX_SOURCES) {
+            try {
+               const info = await loadScript(src);
+               if (window.XLSX && typeof XLSX.utils?.book_new === "function") {
+                  const styled = info.styled || (XLSX?.version && /style/i.test(XLSX.version));
+                  return { url: info.url, styled };
+               } else { errors.push(`Loaded ${src} but XLSX unusable`); }
+            } catch (e) { errors.push(e.message); }
+         }
+         throw new Error(`Could not load SheetJS. Tried: ${XLSX_SOURCES.join(" | ")}. Errors: ${errors.join("; ")}`);
+      }
+      window.__xlsxReady = ensureXLSX()
+         .then(info => {
+            const box = document.querySelector("#statusMessage");
+            box
+            return info;
+         })
+         .catch(err => {
+            const box = document.querySelector("#statusMessage");
+            box && box.insertAdjacentHTML("beforeend",
+               `<div class="status-message status-error">${err.message}</div>`);
+            throw err;
+         });
+   </script>
+</head>
+
+<body>
+   <div class="container">
+      <div class="header">
+         <h1>PathSmith — XML Analyzer & XPath Extractor</h1>
+         <p>Upload XML files, auto-generate namespaced XPath paths, analyze structure and attributes, and export a
+            styled Excel report for audits and data engineering.</p>
+      </div>
+
+      <div class="main-card">
+         <div class="card-header">
+            <h2>Document Processing</h2>
+            <p>Upload XML documents for analysis and XPath extraction</p>
+         </div>
+         <div class="card-body">
+            <div class="upload-section" id="uploadSection">
+               <div class="upload-icon">
+                  <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+                     <path d="M20 12V2H8C6.9 2 6 2.9 6 4v32c0 1.1.9 2 2 2h24c1.1 0 2-.9 2-2V15H23c-1.7 0-3-1.3-3-3z" />
+                     <path d="M20 3v9h9" />
+                  </svg>
+               </div>
+               <h3>Select XML Files</h3>
+               <p>Choose XML documents for processing</p>
+               <input type="file" id="fileInput" class="file-input" accept=".xml" multiple />
+               <button class="upload-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+            </div>
+
+            <div id="fileList"></div>
+
+            <div class="progress-section" id="progressSection">
+               <h4>Processing Documents</h4>
+               <div class="progress-bar">
+                  <div class="progress-fill" id="progressFill"></div>
+               </div>
+               <p id="progressText">Initializing...</p>
+            </div>
+
+            <button class="process-btn" id="processBtn" disabled>
+               <span id="processText">Select XML files to continue</span>
+               <span class="loading" id="loadingSpinner" style="display:none;margin-left:8px;"></span>
+            </button>
+
+            <div id="statusMessage"></div>
+
+            <div class="output-section" id="outputSection">
+               <h3>Processing Results</h3>
+               <div class="stats-grid" id="statsGrid"></div>
+               <div style="text-align:center;margin-top:1.5rem;">
+                  <button class="download-btn" id="downloadBtn">Download Excel Report</button>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <script>
+      /* ================== State & Elements ================== */
+      let selectedFiles = [];
+      let processingResults = [];
+      const fileInput = document.getElementById('fileInput');
+      const uploadSection = document.getElementById('uploadSection');
+      const fileList = document.getElementById('fileList');
+      const processBtn = document.getElementById('processBtn');
+      const progressSection = document.getElementById('progressSection');
+      const outputSection = document.getElementById('outputSection');
+
+      /* ================== Upload & DnD ================== */
+      uploadSection.addEventListener('dragover', e => { e.preventDefault(); uploadSection.classList.add('dragover'); });
+      uploadSection.addEventListener('dragleave', () => uploadSection.classList.remove('dragover'));
+      uploadSection.addEventListener('drop', e => { e.preventDefault(); uploadSection.classList.remove('dragover'); handleFiles(Array.from(e.dataTransfer.files)); });
+      fileInput.addEventListener('change', e => handleFiles(Array.from(e.target.files)));
+
+      function handleFiles(files) {
+         selectedFiles = files.filter(f => f.name.toLowerCase().endsWith('.xml'));
+         displayFileList();
+         updateProcessButton();
+      }
+      function displayFileList() {
+         if (!selectedFiles.length) { fileList.innerHTML = ''; return; }
+         let html = '<h4>Selected Files:</h4>';
+         selectedFiles.forEach(file => {
+            html += `<div class="file-info"><div class="file-name">${file.name}</div><div class="file-size">${formatFileSize(file.size)}</div></div>`;
+         });
+         fileList.innerHTML = html;
+      }
+      function formatFileSize(bytes) {
+         if (bytes === 0) return '0 Bytes';
+         const k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB']; const i = Math.floor(Math.log(bytes) / Math.log(k));
+         return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+      function updateProcessButton() {
+         const processText = document.getElementById('processText');
+         if (!selectedFiles.length) { processBtn.disabled = true; processText.textContent = 'Select XML files to continue'; }
+         else { processBtn.disabled = false; processText.textContent = `Process ${selectedFiles.length} XML file${selectedFiles.length > 1 ? 's' : ''}`; }
+      }
+
+      /* ================== Processing ================== */
+      processBtn.addEventListener('click', async () => { await processFiles(); });
+      const tick = () => new Promise(r => setTimeout(r, 0)); // yield to UI
+
+      function directText(element, maxLen = 200) {
+         let out = '';
+         for (const node of element.childNodes) {
+            if (node.nodeType === Node.TEXT_NODE) { out += node.nodeValue; if (out.length > maxLen) break; }
+         }
+         out = out.trim(); if (out.length > maxLen) out = out.slice(0, maxLen);
+         return out;
+      }
+
+      function extractNamespaces(xmlContent, xmlDoc) {
+         const namespaceMap = {}; let prefixCounter = 1;
+         try {
+            const namespacePattern = /xmlns(?::(\w+))?="([^"]+)"/g; let match;
+            while ((match = namespacePattern.exec(xmlContent)) !== null) {
+               const prefix = match[1] || ''; const uri = match[2];
+               namespaceMap[uri] = prefix || `ns${prefixCounter++}`;
+            }
+            const allElements = xmlDoc.getElementsByTagName("*"); const allNamespaces = new Set();
+            for (const el of allElements) {
+               if (el.namespaceURI) allNamespaces.add(el.namespaceURI);
+               for (const attr of el.attributes) { if (attr.namespaceURI) allNamespaces.add(attr.namespaceURI); }
+            }
+            allNamespaces.forEach(uri => { if (!namespaceMap[uri]) namespaceMap[uri] = `ns${prefixCounter++}`; });
+            return namespaceMap;
+         } catch (e) { showError(`Failed to extract namespaces: ${e.message}`); return {}; }
+      }
+
+      function getPrefixedName(tag, namespaceMap) {
+         try {
+            if (tag.includes('}')) {
+               const [namespaceUri, localName] = tag.split('}'); const uri = namespaceUri.slice(1);
+               const prefix = namespaceMap[uri] || ''; return prefix ? `${prefix}:${localName}` : localName;
+            }
+            return tag;
+         } catch { return tag; }
+      }
+
+      function generateNamespacedXPath(elementPath, namespaceMap) {
+         try {
+            const prefixedPath = elementPath.map(tag => getPrefixedName(tag, namespaceMap));
+            return '/' + prefixedPath.join('/');
+         } catch { return '/' + elementPath.join('/'); }
+      }
+
+      async function processFiles() {
+         const processText = document.getElementById('processText');
+         const loadingSpinner = document.getElementById('loadingSpinner');
+         const progressFill = document.getElementById('progressFill');
+         const progressText = document.getElementById('progressText');
+
+         processBtn.disabled = true;
+         loadingSpinner.style.display = 'inline-block';
+         processText.textContent = 'Processing...';
+         progressSection.style.display = 'block';
+         outputSection.style.display = 'none';
+         processingResults = [];
+
+         try {
+            for (let i = 0; i < selectedFiles.length; i++) {
+               const file = selectedFiles[i];
+               progressFill.style.width = `${((i) / selectedFiles.length) * 100}%`;
+               progressText.textContent = `Reading ${file.name}... (${i + 1}/${selectedFiles.length})`;
+               const result = await processXMLFile(file);
+               processingResults.push(result);
+               progressFill.style.width = `${((i + 1) / selectedFiles.length) * 100}%`;
+               progressText.textContent = `Processed ${file.name} (${i + 1}/${selectedFiles.length})`;
+               await tick();
+            }
+            showResults();
+         } catch (e) { showError(`Processing failed: ${e.message}`); }
+         finally {
+            processBtn.disabled = false;
+            loadingSpinner.style.display = 'none';
+            processText.textContent = 'Process Again';
+            progressSection.style.display = 'none';
+         }
+      }
+
+      function processXMLFile(file) {
+         return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = async e => {
+               try {
+                  const xmlContent = e.target.result;
+                  const parser = new DOMParser();
+                  const xmlDoc = parser.parseFromString(xmlContent, "text/xml");
+                  if (xmlDoc.getElementsByTagName("parsererror").length > 0) { throw new Error(`Invalid XML in file: ${file.name}`); }
+                  const analysis = await analyzeXMLDocument(xmlDoc, xmlContent, file.name);
+                  resolve(analysis);
+               } catch (err) { reject(err); }
+            };
+            reader.onerror = () => reject(new Error(`Failed to read file: ${file.name}`));
+            reader.readAsText(file);
+         });
+      }
+
+      async function analyzeXMLDocument(xmlDoc, xmlContent, fileName) {
+         const namespaceMap = extractNamespaces(xmlContent, xmlDoc);
+         const elements = xmlDoc.getElementsByTagName("*");
+         const analysisData = [];
+
+         function getElementPath(element) {
+            const path = []; let current = element;
+            while (current && current.nodeType === Node.ELEMENT_NODE) { path.unshift(current.tagName); current = current.parentNode; }
+            return path;
+         }
+
+         const YIELD_EVERY = 1000; let seen = 0;
+         for (let i = 0; i < elements.length; i++) {
+            const element = elements[i];
+            const elementPath = getElementPath(element);
+            const xpath = generateNamespacedXPath(elementPath, namespaceMap);
+            const textContent = directText(element, 200);
+            const hasText = textContent.length > 0;
+
+            const attrs = element.attributes; let attributesStr = '';
+            if (attrs && attrs.length) {
+               const parts = [];
+               for (let a = 0; a < attrs.length; a++) {
+                  const attr = attrs[a];
+                  parts.push(`${getPrefixedName(attr.name, namespaceMap)}="${attr.value}"`);
+               }
+               attributesStr = parts.join(', ');
+            }
+
+            analysisData.push({
+               'Element_Tag': getPrefixedName(element.tagName, namespaceMap),
+               'XPath': xpath,
+               'Text_Content': hasText ? textContent : '',
+               'Attributes': attributesStr,
+               'Attribute_Count': attrs ? attrs.length : 0,
+               'Children_Count': element.children ? element.children.length : 0,
+               'Has_Text': hasText,
+               'Level': elementPath.length - 1,
+               'Full_Tag_With_Namespace': element.tagName,
+               'Type': 'Element'
+            });
+
+            if (attrs && attrs.length) {
+               for (let j = 0; j < attrs.length; j++) {
+                  const attr = attrs[j];
+                  const prefixedAttrName = getPrefixedName(attr.name, namespaceMap);
+                  analysisData.push({
+                     'Element_Tag': `@${prefixedAttrName}`,
+                     'XPath': `${xpath}/@${prefixedAttrName}`,
+                     'Text_Content': attr.value,
+                     'Attributes': '',
+                     'Attribute_Count': 0,
+                     'Children_Count': 0,
+                     'Has_Text': true,
+                     'Level': elementPath.length,
+                     'Full_Tag_With_Namespace': attr.name,
+                     'Type': 'Attribute'
+                  });
+               }
+            }
+
+            if (++seen % YIELD_EVERY === 0) { await tick(); }
+         }
+
+         return {
+            fileName,
+            totalElements: analysisData.filter(it => it.Type === 'Element').length,
+            totalAttributes: analysisData.filter(it => it.Type === 'Attribute').length,
+            uniqueElements: new Set(analysisData.filter(it => it.Type === 'Element').map(it => it.Element_Tag)).size,
+            maxDepth: Math.max(...analysisData.map(it => it.Level), 0),
+            namespaces: Object.keys(namespaceMap).length || 1,
+            hasText: analysisData.filter(it => it.Has_Text).length,
+            data: analysisData
+         };
+      }
+
+      function showResults() {
+         const statsGrid = document.getElementById('statsGrid');
+         const totals = processingResults.reduce((acc, r) => {
+            acc.totalElements += r.totalElements;
+            acc.totalAttributes += r.totalAttributes;
+            acc.uniqueElements += r.uniqueElements;
+            acc.maxDepth = Math.max(acc.maxDepth, r.maxDepth);
+            acc.namespaces += r.namespaces;
+            acc.hasText += r.hasText;
+            return acc;
+         }, { totalElements: 0, totalAttributes: 0, uniqueElements: 0, maxDepth: 0, namespaces: 0, hasText: 0 });
+
+         statsGrid.innerHTML = `
+    <div class="stat-card"><div class="stat-value">${totals.totalElements}</div><div class="stat-label">Elements</div></div>
+    <div class="stat-card"><div class="stat-value">${totals.totalAttributes}</div><div class="stat-label">Attributes</div></div>
+    <div class="stat-card"><div class="stat-value">${totals.uniqueElements}</div><div class="stat-label">Unique Types</div></div>
+    <div class="stat-card"><div class="stat-value">${totals.maxDepth}</div><div class="stat-label">Max Depth</div></div>
+    <div class="stat-card"><div class="stat-value">${totals.namespaces}</div><div class="stat-label">Namespaces</div></div>
+    <div class="stat-card"><div class="stat-value">${selectedFiles.length}</div><div class="stat-label">Files</div></div>
+  `;
+         setupDownload();
+         outputSection.style.display = 'block';
+         showSuccess(`Successfully processed ${selectedFiles.length} XML file(s). Extracted ${totals.totalElements} elements and ${totals.totalAttributes} attributes.`);
+      }
+
+      function setupDownload() {
+         document.getElementById('downloadBtn').onclick = async () => {
+            try {
+               const info = await window.__xlsxReady;
+               await generateAndDownloadExcel(info);
+            } catch (e) {
+               showError(`Cannot generate Excel: ${e.message}. Using CSV fallback...`);
+               generateCSVFallback();
+            }
+         };
+      }
+
+      /* ================== Excel helpers ================== */
+      function applyHeaderStyles(ws, headers, startRow = 1, styled = true) {
+         if (!styled) return;
+         const headerStyle = {
+            font: { bold: true, color: { rgb: "000000" } },
+            fill: { type: "pattern", pattern: "solid", fgColor: { rgb: "ADD8E6" } },
+            border: { top: { style: "thin", color: { rgb: "000000" } }, bottom: { style: "thin", color: { rgb: "000000" } }, left: { style: "thin", color: { rgb: "000000" } }, right: { style: "thin", color: { rgb: "000000" } } },
+            alignment: { horizontal: "center", vertical: "center", wrapText: true }
+         };
+         for (let c = 0; c < headers.length; c++) {
+            const addr = XLSX.utils.encode_cell({ r: startRow - 1, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: headers[c] };
+            ws[addr].s = headerStyle;
+         }
+      }
+      function autoWrapAllCells(ws, styled = true) {
+         if (!styled) return;
+         const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
+         for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+               const addr = XLSX.utils.encode_cell({ r: R, c: C });
+               const cell = ws[addr]; if (!cell) continue;
+               cell.s = cell.s || {};
+               cell.s.alignment = Object.assign({ wrapText: true }, cell.s.alignment || {});
+            }
+         }
+      }
+      function colorFirstColumn(ws, colorHex, styled = true) {
+         if (!styled) return;
+         const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1'); const col = 0;
+         for (let R = range.s.r; R <= range.e.r; ++R) {
+            const addr = XLSX.utils.encode_cell({ r: R, c: col });
+            if (!ws[addr]) continue;
+            ws[addr].s = ws[addr].s || {};
+            ws[addr].s.fill = { type: "pattern", pattern: "solid", fgColor: { rgb: colorHex } };
+         }
+      }
+      function setColumnWidths(ws, widths) { ws['!cols'] = widths.map(w => ({ wch: Math.max(8, Math.min(w, 100)) })); }
+      function calcWidths(data, headers) {
+         const w = headers.map(h => Math.max(8, h.length + 2));
+         for (const row of data) {
+            headers.forEach((h, i) => {
+               const v = (row[h] ?? '').toString();
+               w[i] = Math.max(w[i], Math.min(v.length + 2, 100));
+            });
+         }
+         return w;
+      }
+      function todayStr() {
+         const d = new Date();
+         const dd = String(d.getDate()).padStart(2, '0');
+         const mon = d.toLocaleString('en-US', { month: 'short' });
+         const yyyy = d.getFullYear();
+         return `${dd}-${mon}-${yyyy}`;
+      }
+      function baseOutName() {
+         if (selectedFiles.length === 1) {
+            const name = selectedFiles[0].name.replace(/\.[^.]+$/, '');
+            return `${name}_XML_Analysis_${todayStr()}`;
+         }
+         return `XML_Analysis_Report_${todayStr()}`;
+      }
+
+      async function generateAndDownloadExcel(info) {
+         if (typeof XLSX === 'undefined' || typeof XLSX.utils?.book_new !== 'function') {
+            throw new Error('SheetJS library not loaded');
+         }
+         const styled = !!info?.styled;
+         const wb = XLSX.utils.book_new();
+
+         // 1) Combined analysis
+         const all = [];
+         processingResults.forEach(r => {
+            r.data.forEach(item => all.push({
+               'Element_Tag': item.Element_Tag,
+               'XPath': item.XPath,
+               'Text_Content': item.Text_Content,
+               'Attributes': item.Attributes,
+               'Attribute_Count': item.Attribute_Count,
+               'Children_Count': item.Children_Count,
+               'Has_Text': item.Has_Text,
+               'Level': item.Level,
+               'Full_Tag_With_Namespace': item.Full_Tag_With_Namespace,
+               'Type': item.Type
+            }));
+         });
+         const headers1 = ['Element_Tag', 'XPath', 'Text_Content', 'Attributes', 'Attribute_Count', 'Children_Count', 'Has_Text', 'Level', 'Full_Tag_With_Namespace', 'Type'];
+         const ws1 = XLSX.utils.json_to_sheet(all, { header: headers1 });
+         ws1['!ref'] = ws1['!ref'] || `A1:${XLSX.utils.encode_col(headers1.length - 1)}1`;
+         applyHeaderStyles(ws1, headers1, 1, styled);
+         autoWrapAllCells(ws1, styled);
+         setColumnWidths(ws1, calcWidths(all, headers1));
+         colorFirstColumn(ws1, "51A2FF", styled); // RGB(81,162,255)
+         XLSX.utils.book_append_sheet(wb, ws1, "XML_XPath_Analysis");
+
+         // 2) Summary
+         let totalElements = 0, totalAttributes = 0, maxDepth = 0, elementsWithAttrs = 0, elementsWithText = 0;
+         const uniqueSet = new Set();
+         processingResults.forEach(r => {
+            totalElements += r.totalElements; totalAttributes += r.totalAttributes;
+            r.data.forEach(it => {
+               if (it.Type === 'Element') {
+                  uniqueSet.add(it.Element_Tag);
+                  if (it.Attribute_Count > 0) elementsWithAttrs++;
+                  if (it.Has_Text) elementsWithText++;
+               }
+               maxDepth = Math.max(maxDepth, it.Level);
+            });
+         });
+         const rootElement = all.length ? all[0].Element_Tag : 'N/A';
+         const summaryRows = [
+            { Metric: 'Total Entries (Elements + Attributes)', Value: all.length },
+            { Metric: 'Total Elements', Value: totalElements },
+            { Metric: 'Total Attributes', Value: totalAttributes },
+            { Metric: 'Unique Element Types', Value: uniqueSet.size },
+            { Metric: 'Elements with Attributes', Value: elementsWithAttrs },
+            { Metric: 'Elements with Text Content', Value: elementsWithText },
+            { Metric: 'Maximum Depth Level', Value: maxDepth },
+            { Metric: 'Root Element', Value: rootElement }
+         ];
+         const headers2 = ['Metric', 'Value'];
+         const ws2 = XLSX.utils.json_to_sheet(summaryRows, { header: headers2 });
+         applyHeaderStyles(ws2, headers2, 1, styled);
+         autoWrapAllCells(ws2, styled);
+         setColumnWidths(ws2, calcWidths(summaryRows, headers2));
+         colorFirstColumn(ws2, "51A2FF", styled);
+         XLSX.utils.book_append_sheet(wb, ws2, "Summary");
+
+         // 3) XPath_List
+         const xpaths = all.map(it => ({ 'XPath': it.XPath }));
+         const headers3 = ['XPath'];
+         const ws3 = XLSX.utils.json_to_sheet(xpaths, { header: headers3 });
+         applyHeaderStyles(ws3, headers3, 1, styled);
+         autoWrapAllCells(ws3, styled);
+         setColumnWidths(ws3, calcWidths(xpaths, headers3));
+         colorFirstColumn(ws3, "51A2FF", styled);
+         XLSX.utils.book_append_sheet(wb, ws3, "XPath_List");
+
+         // 4) Element_Frequency
+         const freqMap = {};
+         for (const it of all) { if (it.Type === 'Element') { freqMap[it.Element_Tag] = (freqMap[it.Element_Tag] || 0) + 1; } }
+         const freqRows = Object.entries(freqMap).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ 'Element_Type': k, 'Frequency': v }));
+         const headers4 = ['Element_Type', 'Frequency'];
+         const ws4 = XLSX.utils.json_to_sheet(freqRows, { header: headers4 });
+         applyHeaderStyles(ws4, headers4, 1, styled);
+         autoWrapAllCells(ws4, styled);
+         setColumnWidths(ws4, calcWidths(freqRows, headers4));
+         colorFirstColumn(ws4, "51A2FF", styled);
+         XLSX.utils.book_append_sheet(wb, ws4, "Element_Frequency");
+
+         const outName = baseOutName() + '.xlsx';
+         XLSX.writeFile(wb, outName, { bookType: 'xlsx', type: 'binary' });
+         showSuccess(`Excel report "${outName}" generated successfully${styled ? '' : ' (basic formatting)'}.`);
+      }
+
+      function generateCSVFallback() {
+         try {
+            let csv = "Element_Tag,XPath,Text_Content,Attributes,Attribute_Count,Children_Count,Has_Text,Level,Type,Full_Tag_With_Namespace\n";
+            processingResults.forEach(r => {
+               r.data.forEach(item => {
+                  const row = [
+                     `"${item.Element_Tag || ''}"`,
+                     `"${item.XPath || ''}"`,
+                     `"${(item.Text_Content || '').replace(/"/g, '""')}"`,
+                     `"${(item.Attributes || '').replace(/"/g, '""')}"`,
+                     item.Attribute_Count || 0,
+                     item.Children_Count || 0,
+                     item.Has_Text || false,
+                     item.Level || 0,
+                     item.Type || '',
+                     `"${item.Full_Tag_With_Namespace || ''}"`
+                  ];
+                  csv += row.join(',') + '\n';
+               });
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); const outName = baseOutName() + '.csv';
+            a.href = url; a.download = outName; a.style.display = 'none';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showSuccess(`CSV report "${outName}" downloaded (Excel styling unavailable).`);
+         } catch (e) { showError(`Failed to generate any report: ${e.message}`); }
+      }
+
+      /* ================== UI helpers & Init ================== */
+      function showSuccess(msg) { document.getElementById('statusMessage').innerHTML = `<div class="status-message status-success">${msg}</div>`; }
+      function showError(msg) { document.getElementById('statusMessage').innerHTML = `<div class="status-message status-error">${msg}</div>`; }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+         updateProcessButton();
+         try { await window.__xlsxReady; } catch (e) { /* already surfaced */ }
+      });
+   </script>
+</body>
+
+</html>
